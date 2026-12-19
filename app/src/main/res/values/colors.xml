@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="shadow_obsidian">#FF05070E</color>
+    <color name="shadow_graphite">#FF0F1422</color>
+    <color name="shadow_electric_blue">#FF2979FF</color>
+    <color name="shadow_cyan">#FF00E5FF</color>
+    <color name="shadow_purple">#FF8B5CF6</color>
+    <color name="shadow_white">#FFF8FAFC</color>
+</resources>

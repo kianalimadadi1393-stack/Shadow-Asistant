@@ -1,0 +1,6 @@
+{
+  "name": "Shadow Assistant",
+  "description": "Offline-first autonomous Android assistant with Persian and English support, voice control, app launching, file management, code workspace, and optional Gemini AI via Firebase AI Logic.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

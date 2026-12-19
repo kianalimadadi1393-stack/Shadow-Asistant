@@ -24,19 +24,40 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # GitHub's Ubuntu runner already contains Android SDK command-line tools.
+      # Avoid android-actions/setup-android, which failed in the previous run.
+      - name: Configure Android SDK
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${ANDROID_HOME:-/usr/local/lib/android/sdk}" >> "$GITHUB_ENV"
+          echo "${ANDROID_HOME:-/usr/local/lib/android/sdk}/platform-tools" >> "$GITHUB_PATH"
+          echo "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+
+      - name: Install Android SDK 37
+        shell: bash
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          if [ ! -x "$SDK/cmdline-tools/latest/bin/sdkmanager" ]; then
+            echo "Android SDK command-line tools were not found at $SDK"
+            find /usr/local/lib/android/sdk -maxdepth 4 -name sdkmanager -type f 2>/dev/null || true
+            exit 1
+          fi
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager"             "platform-tools"             "platforms;android-37"             "build-tools;37.0.0"
+
       - name: Set up Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK 37
-        run: sdkmanager "platforms;android-37"
+      # The supplied ZIP has no gradlew script and the app module explicitly
+      # points debug signing at this file, so create the expected debug key.
+      - name: Create debug keystore
+        run: |
+          keytool -genkeypair -v             -keystore debug.keystore             -storepass android             -alias androiddebugkey             -keypass android             -dname "CN=Android Debug,O=Android,C=US"             -keyalg RSA             -keysize 2048             -validity 10000
 
       - name: Build SHADOW debug APK
-        run: gradle :app:assembleDebug --no-daemon
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
